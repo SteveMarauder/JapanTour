@@ -6574,7 +6574,7 @@
     },
     {
       "id": "nekoma",
-      "name": "Nekoma Mountain",
+      "name": "貓魔山 Nekoma Mountain",
       "jp": "星野リゾート ネコマ マウンテン",
       "pref": "福島",
       "macro": "東北",
@@ -6604,7 +6604,7 @@
         "service": "unknown",
         "note": "官方交通分南區（舊Alts磐梯）與北區（舊貓魔）；先選入口再確認當季接駁、預約及住宿資格。本次未完整核實26/27接駁時刻。"
       },
-      "verdict": "南北兩區整合，適合已有程度並住幾晚探索。",
+      "verdict": "貓魔山整合北區（舊貓魔滑雪場）與南區（舊 Alts 磐梯），適合安排多日探索；接駁入口須分區確認。",
       "watch": [
         "磐梯山Gold Line冬季封路，南北不能照夏季公路路線移動。",
         "跨區吊椅受天候與時間限制，勿趕末班回住宿。"
@@ -6631,7 +6631,7 @@
       "legacyTokyo": false,
       "indoor": false,
       "skiOnly": false,
-      "aliases": ""
+      "aliases": "貓魔 猫魔 貓魔山 猫魔山 裏磐梯貓魔 裏磐梯猫魔 磐梯山貓魔 盤梯山貓魔 磐梯貓魔 盤梯貓魔 磐梯山 盤梯山 磐梯 盤梯 Alts Bandai アルツ磐梯 裏磐梯猫魔スキー場 ネコママウンテン 星野"
     },
     {
       "id": "grandeco",

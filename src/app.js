@@ -2,7 +2,7 @@
 const resorts=DATA.resorts,byId=new Map(resorts.map(r=>[r.id,r]));
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const macroColors={'北海道':'#286c80','東北':'#416f65','關東':'#286553','甲信越':'#5f678e','北陸':'#8c635a','東海':'#9a7041','關西':'#7c638b','中國':'#426f86','四國':'#738248','九州':'#b05d3e'};
-const state={macro:'',pref:'',collection:'all',kind:'',equipment:'',grade:'',query:'',sort:'region',selected:'gala',page:1,fullMap:false,compare:[]};
+const state={macro:'',pref:'',collection:'all',destination:'',kind:'',equipment:'',grade:'',query:'',sort:'region',selected:'gala',page:1,fullMap:false,compare:[]};
 const yen=n=>'¥'+Math.round(n).toLocaleString('en-US');
 const money=a=>!a?'請查官方售價':a[0]===a[1]?yen(a[0]):yen(a[0])+'–'+Math.round(a[1]).toLocaleString('en-US');
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,13 +22,14 @@ function traffic(r){
  return {stars,score,label:['','接送／自駕優先','轉乘與時段要安排','配合班次可行','交通方便','交通很方便'][stars],parts:[['機場至雪場時間',t,30],['轉乘次數',change,25],['最後一段',last,25],['班次與預約條件',freq,20]]};
 }
 function rating(r,compact=false){const t=traffic(r);return `<span class="rating grade-${t.stars}" aria-label="交通方便度${t.stars?t.stars+'星，'+t.score+'分':'待核'}"><b>${t.stars?'★'.repeat(t.stars)+'<i>'+'☆'.repeat(5-t.stars)+'</i>':'待核'}</b>${compact?'':`<span>${t.label}${t.score===null?'':' · '+t.score+'/100'}</span>`}</span>`}
-function filtered(){
+function eligibleDestinations(){
  const q=state.query.trim().normalize('NFKC').toLowerCase();
  return resorts.filter(r=>(!state.macro||r.macro===state.macro)&&(!state.pref||r.pref===state.pref)&&
   (state.collection!=='tokyo'||r.legacyTokyo)&&(!state.kind||r.kind.includes(state.kind))&&
   (state.equipment!=='snowboard'||!r.skiOnly)&&(!q||(r.name+' '+r.jp+' '+r.pref+' '+r.macro+' '+r.area+' '+(r.aliases||'')).normalize('NFKC').toLowerCase().includes(q))&&
   (!state.grade||(state.grade==='unknown'?traffic(r).stars===0:traffic(r).stars>=Number(state.grade))));
 }
+function filtered(){return eligibleDestinations().filter(r=>!state.destination||r.id===state.destination)}
 function sorted(f){
  const a=[...f];
  if(state.sort==='traffic')a.sort((a,b)=>(traffic(b).score??-1)-(traffic(a).score??-1));
@@ -48,19 +49,30 @@ function openPhoto(id){
  $('#closePhoto').onclick=()=>dialog.close();dialog.showModal();
 }
 function syncControls(){
+ const collectionResorts=resorts.filter(r=>state.collection!=='tokyo'||r.legacyTokyo);
+ const availableMacros=DATA.regions.filter(m=>collectionResorts.some(r=>r.macro===m));
+ if(state.macro&&!availableMacros.includes(state.macro))state.macro='';
+ $('#macro').innerHTML='<option value="">所有滑雪地區</option>'+availableMacros.map(m=>`<option>${m}</option>`).join('');
  $('#macro').value=state.macro;$('#collection').value=state.collection;$('#kind').value=state.kind;$('#equipment').value=state.equipment;$('#grade').value=state.grade;$('#sort').value=state.sort;
  const eligible=resorts.filter(r=>(!state.macro||r.macro===state.macro)&&(state.collection!=='tokyo'||r.legacyTokyo));
  const prefs=[...new Set(eligible.map(r=>r.pref))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
  if(state.pref&&!prefs.includes(state.pref))state.pref='';
  $('#pref').innerHTML='<option value="">所有都道府縣</option>'+prefs.map(p=>`<option value="${escape(p)}">${prefName(p)} · ${eligible.filter(r=>r.pref===p).length}</option>`).join('');$('#pref').value=state.pref;
+ const available=sorted(eligibleDestinations());
+ if(state.destination&&!available.some(r=>r.id===state.destination))state.destination='';
+ $('#destination').innerHTML='<option value="">全部符合條件的目的地</option>'+available.map(r=>`<option value="${r.id}">${escape(r.name)} · ${prefName(r.pref)}</option>`).join('');$('#destination').value=state.destination;
  $$('#quickFilters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.quick==='tokyo'?state.collection==='tokyo':b.dataset.quick==='easy'?state.grade==='4':!state.macro&&!state.pref&&state.collection==='all'&&!state.grade));
- $('#regionChips').innerHTML=DATA.regions.map(m=>`<button data-macro="${m}" class="region-chip ${state.macro===m?'active':''}" style="--region:${macroColors[m]}" aria-pressed="${state.macro===m}">${m}<b>${resorts.filter(r=>r.macro===m).length}</b></button>`).join('');
- $$('#regionChips button').forEach(b=>b.onclick=()=>{state.macro=state.macro===b.dataset.macro?'':b.dataset.macro;state.pref='';state.page=1;state.fullMap=false;render()});
+ $('#regionChips').innerHTML=DATA.regions.map(m=>{const count=collectionResorts.filter(r=>r.macro===m).length;return `<button data-macro="${m}" class="region-chip ${state.macro===m?'active':''}" style="--region:${macroColors[m]}" aria-pressed="${state.macro===m}" ${count?'':'disabled'}>${m}<b>${count}</b></button>`}).join('');
+ $$('#regionChips button').forEach(b=>b.onclick=()=>{state.macro=state.macro===b.dataset.macro?'':b.dataset.macro;state.pref='';state.destination='';state.page=1;state.fullMap=false;render();revealResults()});
 }
-function choose(id,scroll=false){
- if(!byId.has(id))return;state.selected=id;renderDetail();renderMap(filtered());
- $$('.resort-card').forEach(c=>c.classList.toggle('selected',c.dataset.card===id));
- if(scroll)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});
+function revealResults(){
+ $('#resultStatus').scrollIntoView({behavior:'instant',block:'start'});
+}
+function choose(id,scroll=true){
+ if(!byId.has(id))return;
+ if(!eligibleDestinations().some(r=>r.id===id)){const r=byId.get(id);Object.assign(state,{collection:'all',macro:r.macro,pref:r.pref,kind:'',equipment:'',grade:'',query:''});$('#search').value=''}
+ state.selected=id;state.destination=id;state.page=1;state.fullMap=false;render();
+ if(scroll){$('#detail').scrollIntoView({behavior:'instant',block:'start'});$('#detail').focus({preventScroll:true})}
 }
 function legacyTransit(r,ap){const o=r.legacy;if(o.special)return ap==='HND'?o.transH:o.transN;const a=DATA.airports[ap].cost,t=DATA.trunks[o.trunk].cost,l=o.lastCost;return [0,1].map(i=>a[i]+t[i]+l[i])}
 function legacyBudget(r,ap,d=1){const o=r.legacy,t=legacyTransit(r,ap);return [0,1].map(i=>t[i]*2+o.lift[i]*d+o.rent[i]*d+(d===1?[1500,2500][i]:[5000,8000][i])+(d===2?o.hotel[i]:0))}
@@ -109,29 +121,51 @@ function renderCompare(){
  $$('#compareGrid [data-remove]').forEach(b=>b.onclick=()=>toggleCompare(b.dataset.remove));
 }
 function geoPath(project){return GEO.features.map(f=>{const g=f.geometry,ps=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];return ps.map(p=>p.map(r=>r.map((c,i)=>{const q=project(c);return(i?'L':'M')+q.map(v=>v.toFixed(1)).join(',')}).join('')+'Z').join('')).join('')}).join('')}
+function mapTextWidth(s){return [...s].reduce((w,c)=>w+(/[^\u0000-\u00ff]/.test(c)?15:8),0)}
+function mapNameLines(name){
+ const lines=[''];for(const c of [...name]){const i=lines.length-1;if(mapTextWidth(lines[i]+c)>152&&lines[i])lines.push(c);else lines[i]+=c}
+ return lines.map(s=>s.trim());
+}
+function placeMapLabels(nodes,w,h){
+ const placed=[];let availableHeight=h;
+ for(const n of [...nodes].sort((a,b)=>a.p[1]-b.p[1]||a.p[0]-b.p[0])){
+  const minX=n.width/2+12,maxX=w-n.width/2-12,minY=n.height/2+42,maxY=availableHeight-n.height/2-12;
+  const ax=Math.max(minX,Math.min(maxX,n.p[0])),ay=Math.max(minY,Math.min(maxY,n.p[1]));
+  let best=null,bestDistance=Infinity;
+  const offer=(x,y)=>{const d=(x-ax)**2+(y-ay)**2;if(d>=bestDistance)return;if(placed.some(a=>Math.abs(a.x-x)<(a.width+n.width)/2+7&&Math.abs(a.y-y)<(a.height+n.height)/2+7))return;best={x,y};bestDistance=d};
+  offer(ax,ay);
+  for(let y=minY;y<=maxY;y+=12)for(let x=minX;x<=maxX;x+=12)offer(x,y);
+  if(!best){availableHeight+=n.height+20;best={x:ax,y:availableHeight-n.height/2-12}}
+  Object.assign(n,best);placed.push(n);
+ }
+ return nodes;
+}
 function renderMap(f){
  const regionMode=(!state.macro&&!state.pref&&f.length>25)||state.fullMap;
  let bounds=[128.7,146.4,30.7,46.3];
  if(!regionMode&&f.length){const xs=f.map(r=>r.coord[0]),ys=f.map(r=>r.coord[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;const dx=Math.max(1.1,Math.max(...xs)-Math.min(...xs)+.6),dy=Math.max(.85,Math.max(...ys)-Math.min(...ys)+.5);bounds=[cx-dx/2,cx+dx/2,cy-dy/2,cy+dy/2]}
- const w=900,h=650,scale=Math.min(780/((bounds[1]-bounds[0])*.8),550/(bounds[3]-bounds[2]));
+ const w=Math.max(320,Math.round($('#map').parentElement.clientWidth)),count=regionMode?DATA.regions.filter(m=>f.some(r=>r.macro===m)).length:f.length;
+ const h=Math.max(480,Math.ceil(count*185*60/(w*.75))),scale=Math.min((w-90)/((bounds[1]-bounds[0])*.8),(h-130)/(bounds[3]-bounds[2]));
+ $('#map').setAttribute('viewBox',`0 0 ${w} ${h}`);
+ $('#map').style.height=h+'px';
  const ox=(w-(bounds[1]-bounds[0])*.8*scale)/2,oy=(h-(bounds[3]-bounds[2])*scale)/2;
  const pr=([lon,lat])=>[ox+(lon-bounds[0])*.8*scale,oy+(bounds[3]-lat)*scale];
  $('#land').innerHTML=`<path d="${geoPath(pr)}"/>`;
- let nodes=regionMode?DATA.regions.map(m=>{const a=f.filter(r=>r.macro===m);if(!a.length)return null;const p=pr([a.reduce((n,r)=>n+r.coord[0],0)/a.length,a.reduce((n,r)=>n+r.coord[1],0)/a.length]);return {id:m,macro:m,count:a.length,p,x:p[0],y:p[1]}}).filter(Boolean):f.map((r,i)=>{const p=pr(r.coord);return {id:r.id,r,p,x:p[0]+Math.cos(i*2.4)*12,y:p[1]+Math.sin(i*2.4)*12}});
- const distance=regionMode?86:44;
- for(let it=0;it<150;it++){
-  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;if(d<distance){const v=(distance-d)/2,ux=d===.01?1:dx/d,uy=d===.01?0:dy/d;a.x-=ux*v;a.y-=uy*v;b.x+=ux*v;b.y+=uy*v}}
-  nodes.forEach(n=>{n.x=Math.max(42,Math.min(858,n.x+(n.p[0]-n.x)*.012));n.y=Math.max(40,Math.min(580,n.y+(n.p[1]-n.y)*.012))});
- }
- $('#markers').innerHTML=nodes.map(n=>{const selected=n.r?.id===state.selected,c=macroColors[n.macro||n.r.macro];return `<g role="button" tabindex="0" class="map-marker ${selected?'selected':''}" data-${regionMode?'macro':'resort'}="${n.id}" aria-label="${regionMode?'篩選'+n.macro+'地區'+n.count+'處雪場':'查看'+escape(n.r.name)}" style="--region:${c}"><title>${regionMode?n.macro+' '+n.count+'處':number(n.r)+' '+escape(n.r.name)}</title><line x1="${n.p[0]}" y1="${n.p[1]}" x2="${n.x}" y2="${n.y}"/><circle class="pin" cx="${n.p[0]}" cy="${n.p[1]}" r="3"/><circle class="bubble" cx="${n.x}" cy="${n.y}" r="${regionMode?28:18}"/><text x="${n.x}" y="${n.y+1}">${regionMode?n.count:number(n.r)}</text>${regionMode?`<text class="macro-label" x="${n.x}" y="${n.y+47}">${n.macro}</text>`:''}</g>`}).join('');
- $$('#markers [data-macro]').forEach(b=>b.onclick=()=>{state.macro=b.dataset.macro;state.pref='';state.page=1;state.fullMap=false;render()});
- $$('#markers [data-resort]').forEach(b=>b.onclick=()=>choose(b.dataset.resort,innerWidth<900));
+ let nodes=regionMode?DATA.regions.map(m=>{const a=f.filter(r=>r.macro===m);if(!a.length)return null;const p=pr([a.reduce((n,r)=>n+r.coord[0],0)/a.length,a.reduce((n,r)=>n+r.coord[1],0)/a.length]);return {id:m,macro:m,count:a.length,p,lines:[m,a.length+'處雪場']}}).filter(Boolean):f.map(r=>({id:r.id,r,p:pr(r.coord),lines:mapNameLines(r.name)}));
+ nodes.forEach(n=>{n.width=Math.max(92,...n.lines.map(s=>mapTextWidth(s)+24));n.height=n.lines.length*20+18});
+ placeMapLabels(nodes,w,h);
+ const visibleHeight=Math.max(h,...nodes.map(n=>n.y+n.height/2+12));
+ $('#map').setAttribute('viewBox',`0 0 ${w} ${visibleHeight}`);$('#map').style.height=visibleHeight+'px';
+ const guides=nodes.map(n=>`<g class="map-guide" style="--region:${macroColors[n.macro||n.r.macro]}"><line x1="${n.p[0]}" y1="${n.p[1]}" x2="${n.x}" y2="${n.y}"/><circle cx="${n.p[0]}" cy="${n.p[1]}" r="4"/></g>`).join('');
+ $('#markers').innerHTML=guides+nodes.map(n=>{const selected=n.r?.id===state.selected,c=macroColors[n.macro||n.r.macro];return `<g role="button" tabindex="0" aria-pressed="${selected}" class="map-marker ${selected?'selected':''}" data-${regionMode?'macro':'resort'}="${n.id}" aria-label="${regionMode?'篩選'+n.macro+'地區'+n.count+'處雪場':'查看'+escape(n.r.name)}" style="--region:${c}"><title>${escape(n.r?.name||n.macro)}</title><rect class="map-name-box" x="${n.x-n.width/2}" y="${n.y-n.height/2}" width="${n.width}" height="${n.height}" rx="5"/><text class="map-name" x="${n.x}" y="${n.y-(n.lines.length-1)*10+1}">${n.lines.map((s,i)=>`<tspan x="${n.x}" dy="${i?20:0}"${regionMode&&i?' class="map-count"':''}>${escape(s)}</tspan>`).join('')}</text></g>`}).join('');
+ $$('#markers [data-macro]').forEach(b=>b.onclick=()=>{state.macro=b.dataset.macro;state.pref='';state.destination='';state.page=1;state.fullMap=false;render();revealResults()});
+ $$('#markers [data-resort]').forEach(b=>b.onclick=()=>choose(b.dataset.resort));
  $$('#markers [role="button"]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}});
- $('#mapMode').textContent=regionMode?'全國分區總覽 · 點選地區展開':'目的地位置 · 編號對應照片卡片';
+ $('#mapMode').textContent=regionMode?'全國總覽 · 點地區看雪場名稱':'直接點雪場名稱，查看照片與交通';
  $('#mapZoom').textContent=state.fullMap?'放大篩選結果':'全國總覽';
  $('#mapLegend').innerHTML=[...new Set(f.map(r=>r.macro))].map(m=>`<span><i style="background:${macroColors[m]}"></i>${m}</span>`).join('');
- $('#mapList').innerHTML=f.length?sorted(f).map(r=>`<button data-id="${r.id}" class="${state.selected===r.id?'active':''}"><span style="background:${macroColors[r.macro]}">${number(r)}</span><strong>${escape(r.name)}<small>${prefName(r.pref)} · ${r.airport.code}</small></strong><b>${traffic(r).stars?traffic(r).stars+'星':'待核'}</b></button>`).join(''):'<p class="empty">沒有符合條件的目的地。</p>';
- $$('#mapList button').forEach(b=>b.onclick=()=>choose(b.dataset.id,innerWidth<900));
+ $('#mapList').innerHTML=f.length?sorted(f).map(r=>`<button data-id="${r.id}" aria-pressed="${state.selected===r.id}" class="${state.selected===r.id?'active':''}"><i class="resort-dot" style="background:${macroColors[r.macro]}"></i><strong>${escape(r.name)}<small>${prefName(r.pref)} · ${r.airport.code}</small></strong><b>${traffic(r).stars?traffic(r).stars+'星':'待核'}</b></button>`).join(''):'<p class="empty">沒有符合條件的目的地。</p>';
+ $$('#mapList button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
 }
 function renderSources(f){
  $('#sourceCount').textContent=`目前篩選${f.length}處 · 官方網站、交通與照片來源`;
@@ -140,25 +174,29 @@ function renderSources(f){
 function render(){
  syncControls();const f=filtered();
  if(f.length&&!f.some(r=>r.id===state.selected))state.selected=f[0].id;
- const filters=[state.collection==='tokyo'?'原東京近郊34處':state.macro||'全日本',state.pref?prefName(state.pref):'',state.grade?(state.grade==='unknown'?'交通待核':state.grade+'星以上'):'',state.query?'搜尋「'+state.query+'」':''].filter(Boolean);
+ const filters=[state.collection==='tokyo'?'原東京近郊34處':state.macro||'全日本',state.pref?prefName(state.pref):'',state.destination?byId.get(state.destination).name:'',state.grade?(state.grade==='unknown'?'交通待核':state.grade+'星以上'):'',state.query?'搜尋「'+state.query+'」':''].filter(Boolean);
  $('#resultStatus').textContent=`${filters.join(' · ')} · ${f.length} / ${resorts.length}處符合條件`;
  $('#resultStatus').classList.toggle('empty-status',!f.length);
+ $('#clearDestination').hidden=!state.destination;
  $('#emptyDetailNotice').hidden=f.length>0;
  if(f.length)renderDetail();
  renderMap(f);renderGallery(f);renderSources(f);
 }
-function reset(){Object.assign(state,{macro:'',pref:'',collection:'all',kind:'',equipment:'',grade:'',query:'',sort:'region',page:1,fullMap:false});$('#search').value='';render()}
+function reset(){Object.assign(state,{macro:'',pref:'',collection:'all',destination:'',kind:'',equipment:'',grade:'',query:'',sort:'region',page:1,fullMap:false});$('#search').value='';render()}
 function init(){
  $('#totalResorts').textContent=resorts.length;$('#totalPrefs').textContent=new Set(resorts.map(r=>r.pref)).size;$('#totalPhotos').textContent=resorts.filter(r=>r.photo?.local).length;
  $('#macro').innerHTML='<option value="">所有滑雪地區</option>'+DATA.regions.map(m=>`<option>${m}</option>`).join('');
- for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render()};
- $('#search').oninput=e=>{state.query=e.target.value;state.page=1;render()};
+ for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['destination','destination'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key!=='destination'&&key!=='sort')state.destination='';if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render();if(key==='sort')$('#galleryCount').scrollIntoView({behavior:'instant',block:'start'});else revealResults()};
+ $('#search').oninput=e=>{state.query=e.target.value;state.destination='';state.page=1;render()};
+ $('#search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();revealResults()}};
  $('#resetFilters').onclick=reset;$('#mapZoom').onclick=()=>{state.fullMap=!state.fullMap;renderMap(filtered())};
- $$('#quickFilters button').forEach(b=>b.onclick=()=>{reset();if(b.dataset.quick==='tokyo')state.collection='tokyo';if(b.dataset.quick==='easy')state.grade='4';render();$('#explore').scrollIntoView({behavior:'smooth'})});
+ $('#clearDestination').onclick=()=>{state.destination='';render();revealResults()};
+ $$('#quickFilters button').forEach(b=>b.onclick=()=>{reset();if(b.dataset.quick==='tokyo')state.collection='tokyo';if(b.dataset.quick==='easy')state.grade='4';render();revealResults()});
  $('#clearCompare').onclick=()=>{state.compare=[];$('#compareStatus').textContent='';renderCompare();renderGallery(filtered());renderDetail()};
  $('#openCompare').onclick=()=>$('#compare').scrollIntoView({behavior:'smooth'});
  $('#print').onclick=()=>window.print();
  $('#dismissNotice').onclick=()=>$('#selectionNotice').hidden=true;
+ let mapWidth=0;new ResizeObserver(entries=>{const width=Math.round(entries[0].contentRect.width);if(width!==mapWidth){mapWidth=width;renderMap(filtered())}}).observe($('#map').parentElement);
  render();renderCompare();
 }
 init();
