@@ -1,2 +1,2 @@
 vendor/leaflet/leaflet.js -text
-vendor/leaflet/leaflet.css -text
+vendor/leaflet/leaflet.css -text whitespace=cr-at-eol
