@@ -1,4 +1,4 @@
-/* Data is embedded by scripts/build.mjs. No maps API or runtime dependency. */
+/* Data and the local Leaflet runtime are embedded by build.mjs. */
 const resorts=DATA.resorts,byId=new Map(resorts.map(r=>[r.id,r]));
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const macroColors={'北海道':'#286c80','東北':'#416f65','關東':'#286553','甲信越':'#5f678e','北陸':'#8c635a','東海':'#9a7041','關西':'#7c638b','中國':'#426f86','四國':'#738248','九州':'#b05d3e'};
@@ -120,53 +120,6 @@ function renderCompare(){
  $$('#compareGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,true));
  $$('#compareGrid [data-remove]').forEach(b=>b.onclick=()=>toggleCompare(b.dataset.remove));
 }
-function geoPath(project){return GEO.features.map(f=>{const g=f.geometry,ps=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];return ps.map(p=>p.map(r=>r.map((c,i)=>{const q=project(c);return(i?'L':'M')+q.map(v=>v.toFixed(1)).join(',')}).join('')+'Z').join('')).join('')}).join('')}
-function mapTextWidth(s){return [...s].reduce((w,c)=>w+(/[^\u0000-\u00ff]/.test(c)?15:8),0)}
-function mapNameLines(name){
- const lines=[''];for(const c of [...name]){const i=lines.length-1;if(mapTextWidth(lines[i]+c)>152&&lines[i])lines.push(c);else lines[i]+=c}
- return lines.map(s=>s.trim());
-}
-function placeMapLabels(nodes,w,h){
- const placed=[];let availableHeight=h;
- for(const n of [...nodes].sort((a,b)=>a.p[1]-b.p[1]||a.p[0]-b.p[0])){
-  const minX=n.width/2+12,maxX=w-n.width/2-12,minY=n.height/2+42,maxY=availableHeight-n.height/2-12;
-  const ax=Math.max(minX,Math.min(maxX,n.p[0])),ay=Math.max(minY,Math.min(maxY,n.p[1]));
-  let best=null,bestDistance=Infinity;
-  const offer=(x,y)=>{const d=(x-ax)**2+(y-ay)**2;if(d>=bestDistance)return;if(placed.some(a=>Math.abs(a.x-x)<(a.width+n.width)/2+7&&Math.abs(a.y-y)<(a.height+n.height)/2+7))return;best={x,y};bestDistance=d};
-  offer(ax,ay);
-  for(let y=minY;y<=maxY;y+=12)for(let x=minX;x<=maxX;x+=12)offer(x,y);
-  if(!best){availableHeight+=n.height+20;best={x:ax,y:availableHeight-n.height/2-12}}
-  Object.assign(n,best);placed.push(n);
- }
- return nodes;
-}
-function renderMap(f){
- const regionMode=(!state.macro&&!state.pref&&f.length>25)||state.fullMap;
- let bounds=[128.7,146.4,30.7,46.3];
- if(!regionMode&&f.length){const xs=f.map(r=>r.coord[0]),ys=f.map(r=>r.coord[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;const dx=Math.max(1.1,Math.max(...xs)-Math.min(...xs)+.6),dy=Math.max(.85,Math.max(...ys)-Math.min(...ys)+.5);bounds=[cx-dx/2,cx+dx/2,cy-dy/2,cy+dy/2]}
- const w=Math.max(320,Math.round($('#map').parentElement.clientWidth)),count=regionMode?DATA.regions.filter(m=>f.some(r=>r.macro===m)).length:f.length;
- const h=Math.max(480,Math.ceil(count*185*60/(w*.75))),scale=Math.min((w-90)/((bounds[1]-bounds[0])*.8),(h-130)/(bounds[3]-bounds[2]));
- $('#map').setAttribute('viewBox',`0 0 ${w} ${h}`);
- $('#map').style.height=h+'px';
- const ox=(w-(bounds[1]-bounds[0])*.8*scale)/2,oy=(h-(bounds[3]-bounds[2])*scale)/2;
- const pr=([lon,lat])=>[ox+(lon-bounds[0])*.8*scale,oy+(bounds[3]-lat)*scale];
- $('#land').innerHTML=`<path d="${geoPath(pr)}"/>`;
- let nodes=regionMode?DATA.regions.map(m=>{const a=f.filter(r=>r.macro===m);if(!a.length)return null;const p=pr([a.reduce((n,r)=>n+r.coord[0],0)/a.length,a.reduce((n,r)=>n+r.coord[1],0)/a.length]);return {id:m,macro:m,count:a.length,p,lines:[m,a.length+'處雪場']}}).filter(Boolean):f.map(r=>({id:r.id,r,p:pr(r.coord),lines:mapNameLines(r.name)}));
- nodes.forEach(n=>{n.width=Math.max(92,...n.lines.map(s=>mapTextWidth(s)+24));n.height=n.lines.length*20+18});
- placeMapLabels(nodes,w,h);
- const visibleHeight=Math.max(h,...nodes.map(n=>n.y+n.height/2+12));
- $('#map').setAttribute('viewBox',`0 0 ${w} ${visibleHeight}`);$('#map').style.height=visibleHeight+'px';
- const guides=nodes.map(n=>`<g class="map-guide" style="--region:${macroColors[n.macro||n.r.macro]}"><line x1="${n.p[0]}" y1="${n.p[1]}" x2="${n.x}" y2="${n.y}"/><circle cx="${n.p[0]}" cy="${n.p[1]}" r="4"/></g>`).join('');
- $('#markers').innerHTML=guides+nodes.map(n=>{const selected=n.r?.id===state.selected,c=macroColors[n.macro||n.r.macro];return `<g role="button" tabindex="0" aria-pressed="${selected}" class="map-marker ${selected?'selected':''}" data-${regionMode?'macro':'resort'}="${n.id}" aria-label="${regionMode?'篩選'+n.macro+'地區'+n.count+'處雪場':'查看'+escape(n.r.name)}" style="--region:${c}"><title>${escape(n.r?.name||n.macro)}</title><rect class="map-name-box" x="${n.x-n.width/2}" y="${n.y-n.height/2}" width="${n.width}" height="${n.height}" rx="5"/><text class="map-name" x="${n.x}" y="${n.y-(n.lines.length-1)*10+1}">${n.lines.map((s,i)=>`<tspan x="${n.x}" dy="${i?20:0}"${regionMode&&i?' class="map-count"':''}>${escape(s)}</tspan>`).join('')}</text></g>`}).join('');
- $$('#markers [data-macro]').forEach(b=>b.onclick=()=>{state.macro=b.dataset.macro;state.pref='';state.destination='';state.page=1;state.fullMap=false;render();revealResults()});
- $$('#markers [data-resort]').forEach(b=>b.onclick=()=>choose(b.dataset.resort));
- $$('#markers [role="button"]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}});
- $('#mapMode').textContent=regionMode?'全國總覽 · 點地區看雪場名稱':'直接點雪場名稱，查看照片與交通';
- $('#mapZoom').textContent=state.fullMap?'放大篩選結果':'全國總覽';
- $('#mapLegend').innerHTML=[...new Set(f.map(r=>r.macro))].map(m=>`<span><i style="background:${macroColors[m]}"></i>${m}</span>`).join('');
- $('#mapList').innerHTML=f.length?sorted(f).map(r=>`<button data-id="${r.id}" aria-pressed="${state.selected===r.id}" class="${state.selected===r.id?'active':''}"><i class="resort-dot" style="background:${macroColors[r.macro]}"></i><strong>${escape(r.name)}<small>${prefName(r.pref)} · ${r.airport.code}</small></strong><b>${traffic(r).stars?traffic(r).stars+'星':'待核'}</b></button>`).join(''):'<p class="empty">沒有符合條件的目的地。</p>';
- $$('#mapList button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
-}
 function renderSources(f){
  $('#sourceCount').textContent=`目前篩選${f.length}處 · 官方網站、交通與照片來源`;
  $('#sourcesGrid').innerHTML=f.map(r=>`<details><summary>${escape(r.name)}<span>${escape(prefName(r.pref))} · ${r.checked}</span></summary>${r.sources.map(([n,u])=>sourceLink(n,u)).join('')}${r.photo?sourceLink('官方照片出處',r.photo.source):''}</details>`).join('');
@@ -182,21 +135,21 @@ function render(){
  if(f.length)renderDetail();
  renderMap(f);renderGallery(f);renderSources(f);
 }
-function reset(){Object.assign(state,{macro:'',pref:'',collection:'all',destination:'',kind:'',equipment:'',grade:'',query:'',sort:'region',page:1,fullMap:false});$('#search').value='';render()}
+function reset(){Object.assign(state,{macro:'',pref:'',collection:'all',destination:'',kind:'',equipment:'',grade:'',query:'',sort:'region',page:1,fullMap:false});$('#search').value='';render();fitMapToResults(filtered())}
 function init(){
  $('#totalResorts').textContent=resorts.length;$('#totalPrefs').textContent=new Set(resorts.map(r=>r.pref)).size;$('#totalPhotos').textContent=resorts.filter(r=>r.photo?.local).length;
  $('#macro').innerHTML='<option value="">所有滑雪地區</option>'+DATA.regions.map(m=>`<option>${m}</option>`).join('');
  for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['destination','destination'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key!=='destination'&&key!=='sort')state.destination='';if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render();if(key==='sort')$('#galleryCount').scrollIntoView({behavior:'instant',block:'start'});else revealResults()};
  $('#search').oninput=e=>{state.query=e.target.value;state.destination='';state.page=1;render()};
  $('#search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();revealResults()}};
- $('#resetFilters').onclick=reset;$('#mapZoom').onclick=()=>{state.fullMap=!state.fullMap;renderMap(filtered())};
+ $('#resetFilters').onclick=reset;
  $('#clearDestination').onclick=()=>{state.destination='';render();revealResults()};
  $$('#quickFilters button').forEach(b=>b.onclick=()=>{reset();if(b.dataset.quick==='tokyo')state.collection='tokyo';if(b.dataset.quick==='easy')state.grade='4';render();revealResults()});
  $('#clearCompare').onclick=()=>{state.compare=[];$('#compareStatus').textContent='';renderCompare();renderGallery(filtered());renderDetail()};
  $('#openCompare').onclick=()=>$('#compare').scrollIntoView({behavior:'smooth'});
  $('#print').onclick=()=>window.print();
  $('#dismissNotice').onclick=()=>$('#selectionNotice').hidden=true;
- let mapWidth=0;new ResizeObserver(entries=>{const width=Math.round(entries[0].contentRect.width);if(width!==mapWidth){mapWidth=width;renderMap(filtered())}}).observe($('#map').parentElement);
+ let mapWidth=0;new ResizeObserver(entries=>{const width=Math.round(entries[0].contentRect.width);if(width!==mapWidth){mapWidth=width;if(atlasMap)atlasMap.invalidateSize({pan:false})}}).observe($('#map').parentElement);
  render();renderCompare();
 }
 init();

@@ -7,6 +7,7 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 const DATA=JSON.parse(fs.readFileSync(path.join(root,'src/data.json'),'utf8'));
 const app=fs.readFileSync(path.join(root,'src/app.js'),'utf8');
 const context=vm.createContext({DATA});
+vm.runInContext(fs.readFileSync(path.join(root,'src/map.js'),'utf8'),context);
 vm.runInContext(app.replace(/\ninit\(\);\s*$/,''),context);
 const run=s=>vm.runInContext(s,context);
 assert.equal(DATA.resorts.length,100);
@@ -46,22 +47,20 @@ for(const r of DATA.resorts){
  }
 }
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-// Dense labels must remain readable, clickable, separated and inside the map.
-for(const width of [320,390,580,800])for(const group of [DATA.resorts.filter(r=>r.legacyTokyo),...DATA.regions.map(m=>DATA.resorts.filter(r=>r.macro===m))]){
- const height=Math.max(480,Math.ceil(group.length*185*60/(width*.75)));
- const nodes=group.map(r=>{const lines=run('mapNameLines('+JSON.stringify(r.name)+')');return {id:r.id,p:[width/2,height/2],lines,width:Math.max(92,...lines.map(s=>run('mapTextWidth('+JSON.stringify(s)+')')+24)),height:lines.length*20+18}});
- context.labelInput=nodes;context.labelWidth=width;context.labelHeight=height;
- let placed;try{placed=run('placeMapLabels(labelInput,labelWidth,labelHeight)')}catch(e){throw new Error('Label layout '+width+'px, '+group.length+' resorts, '+group[0]?.macro+': '+e.message)}
- for(let i=0;i<placed.length;i++){
-  const visibleHeight=Math.max(height,...placed.map(n=>n.y+n.height/2+12));
-  const a=placed[i];assert.ok(a.x-a.width/2>=0&&a.x+a.width/2<=width&&a.y-a.height/2>=0&&a.y+a.height/2<=visibleHeight,a.id+' label clipped');
-  assert.equal(a.lines.join('').replace(/\s/g,''),group.find(r=>r.id===a.id).name.replace(/\s/g,''),a.id+' full name');
-  for(const b of placed.slice(i+1))assert.ok(Math.abs(a.x-b.x)>=(a.width+b.width)/2||Math.abs(a.y-b.y)>=(a.height+b.height)/2,a.id+' overlaps '+b.id);
- }
-}
+// Geographic coordinates must not be swapped, and zoom grouping must preserve every resort.
+for(const r of DATA.resorts){const ll=run('resortLatLng(byId.get('+JSON.stringify(r.id)+'))');assert.equal(ll[0],r.coord[1]);assert.equal(ll[1],r.coord[0]);assert.ok(ll[0]>24&&ll[0]<46&&ll[1]>122&&ll[1]<150,r.id+' Japan coordinates')}
+const clustered=run('clusterMapResorts(resorts,6,c=>[c[0]*40,c[1]*40])');
+assert.deepEqual(clustered.flatMap(g=>Array.from(g.members,r=>r.id)).sort(),DATA.resorts.map(r=>r.id).sort());
+assert.ok(clustered.length<100);
+assert.ok(run('clusterMapResorts(resorts,6,c=>[c[0]*40,c[1]*40]).every(g=>/[^0-9]/.test(mapGroupName(g)))'));
+const closeCount=run("clusterMapResorts(resorts.filter(r=>['gala','naeba'].includes(r.id)),8,()=>[0,0]).length");
+assert.equal(closeCount,1,'nearby resorts group at overview zoom');
+assert.equal(run('clusterMapResorts(resorts,14,()=>[0,0]).length'),100,'zooming in restores every individual named marker');
+assert.ok(fs.existsSync(path.join(root,'vendor/leaflet/LICENSE')),'Leaflet license retained');
+assert.ok(html.includes('cyberjapandata.gsi.go.jp/xyz/')&&html.includes('zoomInTitle:')&&html.includes('國土地理院'),'real map, zoom controls and source credit bundled');
 const markup=html.replace(/<script>[\s\S]*?<\/script>/g,'');
 const ids=[...markup.matchAll(/(?<![-\w])id="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,'unique DOM IDs');
 for(const a of markup.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(a[1]),'missing anchor '+a[1]);
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];for(const s of scripts)new vm.Script(s[1]);
-console.log('PASS: 100 destinations; original 34 retained; region, prefecture and destination filters; Nekoma aliases; separated full-name map labels at 320–800px; uncertainty ratings; budgets; script syntax; unique IDs'+(process.argv.includes('--photos')?'; 100 official photo assets.':'.'));
+console.log('PASS: 100 destinations; original 34 retained; linked filters; Nekoma aliases; geographic coordinate order; zoom groups retain all named resorts; local Leaflet license and GSI attribution; uncertainty ratings; budgets; script syntax; unique IDs'+(process.argv.includes('--photos')?'; 100 official photo assets.':'.'));
