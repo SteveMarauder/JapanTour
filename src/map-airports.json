@@ -1,0 +1,282 @@
+{
+  "updated": "2026-12-05",
+  "source": "https://ourairports.com/data/",
+  "license": "Public Domain",
+  "airports": [
+    {
+      "code": "AKJ",
+      "name": "旭川機場",
+      "coord": [
+        142.447006,
+        43.670799
+      ],
+      "icao": "RJEC",
+      "source": "https://ourairports.com/airports/RJEC/",
+      "officialUrl": null
+    },
+    {
+      "code": "AOJ",
+      "name": "青森機場",
+      "coord": [
+        140.689477,
+        40.733777
+      ],
+      "icao": "RJSA",
+      "source": "https://ourairports.com/airports/RJSA/",
+      "officialUrl": "https://aomori-airport.co.jp"
+    },
+    {
+      "code": "AXT",
+      "name": "秋田機場",
+      "coord": [
+        140.218994,
+        39.615601
+      ],
+      "icao": "RJSK",
+      "source": "https://ourairports.com/airports/RJSK/",
+      "officialUrl": null
+    },
+    {
+      "code": "CTS",
+      "name": "新千歲機場",
+      "coord": [
+        141.690414,
+        42.774753
+      ],
+      "icao": "RJCC",
+      "source": "https://ourairports.com/airports/RJCC/",
+      "officialUrl": "https://www.hokkaido-airports.com/en/new-chitose/"
+    },
+    {
+      "code": "FKS",
+      "name": "福島機場",
+      "coord": [
+        140.43099975585938,
+        37.22740173339844
+      ],
+      "icao": "RJSF",
+      "source": "https://ourairports.com/airports/RJSF/",
+      "officialUrl": "http://www.fks-ab.co.jp/"
+    },
+    {
+      "code": "FUK",
+      "name": "福岡機場",
+      "coord": [
+        130.4510040283203,
+        33.585899353027344
+      ],
+      "icao": "RJFF",
+      "source": "https://ourairports.com/airports/RJFF/",
+      "officialUrl": "http://www.fuk-ab.co.jp/english/frame_index.html"
+    },
+    {
+      "code": "GAJ",
+      "name": "山形機場",
+      "coord": [
+        140.371002,
+        38.4119
+      ],
+      "icao": "RJSC",
+      "source": "https://ourairports.com/airports/RJSC/",
+      "officialUrl": null
+    },
+    {
+      "code": "HIJ",
+      "name": "廣島機場",
+      "coord": [
+        132.919006,
+        34.4361
+      ],
+      "icao": "RJOA",
+      "source": "https://ourairports.com/airports/RJOA/",
+      "officialUrl": "https://hij.airport.jp"
+    },
+    {
+      "code": "HNA",
+      "name": "岩手花卷機場",
+      "coord": [
+        141.134995,
+        39.4286
+      ],
+      "icao": "RJSI",
+      "source": "https://ourairports.com/airports/RJSI/",
+      "officialUrl": null
+    },
+    {
+      "code": "HND",
+      "name": "羽田機場",
+      "coord": [
+        139.786958,
+        35.549678
+      ],
+      "icao": "RJTT",
+      "source": "https://ourairports.com/airports/RJTT/",
+      "officialUrl": "http://www.haneda-airport.jp/"
+    },
+    {
+      "code": "ITM",
+      "name": "大阪伊丹機場",
+      "coord": [
+        135.440829,
+        34.780853
+      ],
+      "icao": "RJOO",
+      "source": "https://ourairports.com/airports/RJOO/",
+      "officialUrl": "https://www.osaka-airport.co.jp/en/"
+    },
+    {
+      "code": "IZO",
+      "name": "出雲機場",
+      "coord": [
+        132.889999,
+        35.413601
+      ],
+      "icao": "RJOC",
+      "source": "https://ourairports.com/airports/RJOC/",
+      "officialUrl": null
+    },
+    {
+      "code": "KIJ",
+      "name": "新潟機場",
+      "coord": [
+        139.112189,
+        37.954166
+      ],
+      "icao": "RJSN",
+      "source": "https://ourairports.com/airports/RJSN/",
+      "officialUrl": "https://niigata-airport.gr.jp"
+    },
+    {
+      "code": "KIX",
+      "name": "關西國際機場",
+      "coord": [
+        135.244003,
+        34.427299
+      ],
+      "icao": "RJBB",
+      "source": "https://ourairports.com/airports/RJBB/",
+      "officialUrl": "http://www.kansai-airport.or.jp/en/index.asp"
+    },
+    {
+      "code": "KMQ",
+      "name": "小松機場",
+      "coord": [
+        136.406895,
+        36.393407
+      ],
+      "icao": "RJNK",
+      "source": "https://ourairports.com/airports/RJNK/",
+      "officialUrl": "https://www.komatsuairport.jp/index_en.html"
+    },
+    {
+      "code": "MMJ",
+      "name": "信州松本機場",
+      "coord": [
+        137.923004,
+        36.166801
+      ],
+      "icao": "RJAF",
+      "source": "https://ourairports.com/airports/RJAF/",
+      "officialUrl": "http://www.matsumoto-airport.co.jp/"
+    },
+    {
+      "code": "MYJ",
+      "name": "松山機場",
+      "coord": [
+        132.700114,
+        33.826893
+      ],
+      "icao": "RJOM",
+      "source": "https://ourairports.com/airports/RJOM/",
+      "officialUrl": "https://www.matsuyama-airport.co.jp/"
+    },
+    {
+      "code": "NGO",
+      "name": "中部國際機場",
+      "coord": [
+        136.804993,
+        34.858398
+      ],
+      "icao": "RJGG",
+      "source": "https://ourairports.com/airports/RJGG/",
+      "officialUrl": "https://www.centrair.jp/en/index.html"
+    },
+    {
+      "code": "NRT",
+      "name": "成田機場",
+      "coord": [
+        140.388714,
+        35.76858
+      ],
+      "icao": "RJAA",
+      "source": "https://ourairports.com/airports/RJAA/",
+      "officialUrl": "https://www.narita-airport.jp/en/"
+    },
+    {
+      "code": "OKJ",
+      "name": "岡山桃太郎機場",
+      "coord": [
+        133.854996,
+        34.756901
+      ],
+      "icao": "RJOB",
+      "source": "https://ourairports.com/airports/RJOB/",
+      "officialUrl": "https://okayama-airport.org"
+    },
+    {
+      "code": "SDJ",
+      "name": "仙台機場",
+      "coord": [
+        140.917007,
+        38.139702
+      ],
+      "icao": "RJSS",
+      "source": "https://ourairports.com/airports/RJSS/",
+      "officialUrl": null
+    },
+    {
+      "code": "TOY",
+      "name": "富山機場",
+      "coord": [
+        137.187359,
+        36.648416
+      ],
+      "icao": "RJNT",
+      "source": "https://ourairports.com/airports/RJNT/",
+      "officialUrl": "https://toyama-airport.jp"
+    },
+    {
+      "code": "TTJ",
+      "name": "鳥取機場",
+      "coord": [
+        134.165023,
+        35.530058
+      ],
+      "icao": "RJOR",
+      "source": "https://ourairports.com/airports/RJOR/",
+      "officialUrl": "https://www.ttj-ap-bld.co.jp/"
+    },
+    {
+      "code": "UKB",
+      "name": "神戶機場",
+      "coord": [
+        135.223999,
+        34.632801
+      ],
+      "icao": "RJBE",
+      "source": "https://ourairports.com/airports/RJBE/",
+      "officialUrl": "https://kairport.co.jp"
+    },
+    {
+      "code": "YGJ",
+      "name": "米子鬼太郎機場",
+      "coord": [
+        133.235992,
+        35.492199
+      ],
+      "icao": "RJOH",
+      "source": "https://ourairports.com/airports/RJOH/",
+      "officialUrl": null
+    }
+  ]
+}

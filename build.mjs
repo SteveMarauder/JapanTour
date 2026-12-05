@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const data=JSON.parse(fs.readFileSync(path.join(root,'src/data.json'),'utf8'));
 const geo=JSON.parse(fs.readFileSync(path.join(root,'src/geo.json'),'utf8'));
+const airportData=JSON.parse(fs.readFileSync(path.join(root,'src/map-airports.json'),'utf8'));
 const css=fs.readFileSync(path.join(root,'src/styles.css'),'utf8');
 const app=fs.readFileSync(path.join(root,'src/app.js'),'utf8');
 const map=fs.readFileSync(path.join(root,'src/map.js'),'utf8');
@@ -11,7 +12,7 @@ const leaflet=fs.readFileSync(path.join(root,'vendor/leaflet/leaflet.js'),'utf8'
 const leafletCss=fs.readFileSync(path.join(root,'vendor/leaflet/leaflet.css'),'utf8');
 const template=fs.readFileSync(path.join(root,'src/template.html'),'utf8');
 const safeJson=v=>JSON.stringify(v).replace(/</g,'\\u003c');
-function htmlFor(payload){return template.replace('/* STYLES */',()=>leafletCss+'\n'+css).replace('/* DATA */',()=>`const DATA=${safeJson(payload)};const GEO=${safeJson(geo)};`).replace('/* LEAFLET */',()=>leaflet).replace('/* MAP */',()=>map).replace('/* APP */',()=>app).replaceAll(/\r\n/g,'\n')}
+function htmlFor(payload){return template.replace('/* STYLES */',()=>leafletCss+'\n'+css).replace('/* DATA */',()=>`const DATA=${safeJson(payload)};const GEO=${safeJson(geo)};const AIRPORT_DATA=${safeJson(airportData)};`).replace('/* LEAFLET */',()=>leaflet).replace('/* MAP */',()=>map).replace('/* APP */',()=>app).replaceAll(/\r\n/g,'\n')}
 const exportAt=process.argv.indexOf('--export');
 const out=exportAt>=0?path.resolve(process.argv[exportAt+1]):null;
 if(out)fs.mkdirSync(out,{recursive:true});
