@@ -92,6 +92,10 @@ function expandMapGroup(group){
  if(fit<=zoom)atlasMap.setView([group.coord[1],group.coord[0]],Math.min(18,zoom+1),{animate:false});
  else atlasMap.fitBounds(bounds,{padding:[60,65],maxZoom:Math.min(14,zoom+3),animate:false});
 }
+function bindMapMarkerActivation(marker,action){
+ marker.on('click',action);
+ marker.on('add',()=>{marker.getElement().onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();action()}}});
+}
 function drawMapMarkers(f){
  if(!atlasMap||!Number.isFinite(atlasMap.getZoom()))return;
  atlasMarkers.clearLayers();
@@ -100,11 +104,11 @@ function drawMapMarkers(f){
   const r=group.members[0],cluster=group.members.length>1,selected=!cluster&&r.id===state.selected,c=macroColors[r.macro],name=mapGroupName(group);
   const icon=L.divIcon({className:'atlas-pin '+(cluster?'atlas-cluster':'')+(selected?' atlas-selected':''),iconSize:[164,58],iconAnchor:[82,58],html:`<span class="atlas-chip" style="--region:${c}"><strong>${escape(name)}</strong>${cluster?`<small>${group.members.length}處 · 放大查看</small>`:''}</span><i class="atlas-dot" style="--region:${c}"></i>`});
   const marker=L.marker([group.coord[1],group.coord[0]],{icon,title:cluster?name+'，'+group.members.length+'處，放大查看':r.name,keyboard:true,riseOnHover:true,zIndexOffset:selected?500:cluster?100:0});
-  marker.on('add',()=>{const el=marker.getElement();el.setAttribute('aria-label',cluster?'放大'+name+'，'+group.members.length+'處雪場':'選擇'+r.name);el.setAttribute('aria-pressed',String(selected));if(!cluster)el.dataset.resort=r.id;else el.dataset.cluster=group.members.map(r=>r.id).join(',')});
-  marker.on('click',()=>cluster?expandMapGroup(group):choose(r.id));
+  marker.on('add',()=>{const el=marker.getElement();el.setAttribute('aria-label',cluster?'查看'+name+'，'+group.members.length+'處雪場':'查看'+r.name+'地圖卡片');el.setAttribute('aria-pressed',String(selected));if(!cluster)el.dataset.resort=r.id;else el.dataset.cluster=group.members.map(r=>r.id).join(',')});
+  bindMapMarkerActivation(marker,()=>cluster?openMapGroup(group):choose(r.id));
   marker.addTo(atlasMarkers);
  });
- $('#mapMode').textContent=f.length?f.length+'處符合篩選 · 點名稱選雪場，點雪區放大':'沒有符合條件的雪場';
+ $('#mapMode').textContent=f.length?f.length+'處符合篩選 · 點名稱開卡片，點雪區選目的地':'沒有符合條件的雪場';
  $('#mapZoomLevel').textContent='縮放 '+atlasMap.getZoom();
  drawMapAirports(f);
 }
@@ -122,7 +126,7 @@ function drawMapAirports(items){
   const icon=L.divIcon({className:'airport-site',iconSize:[20,20],iconAnchor:[10,10],html:'<span aria-hidden="true">✈</span>'});
   const marker=L.marker(resortLatLng(a),{pane:'airports',icon,title:a.name+' '+a.code,keyboard:true,zIndexOffset:900});
   marker.on('add',()=>{const el=marker.getElement();el.dataset.airport=a.code;el.setAttribute('aria-label','查看'+a.name+' '+a.code)});
-  marker.on('click',()=>openAirportInfo(a,items));marker.addTo(atlasAirports);
+  bindMapMarkerActivation(marker,()=>openAirportInfo(a,items));marker.addTo(atlasAirports);
  });
  layout.forEach(n=>{
   const a=n.airport,latlng=resortLatLng(a),offset=[n.x-n.p.x,n.y-n.p.y];
@@ -140,11 +144,30 @@ function openAirportInfo(a,items){
  const content=`<div class="airport-popup"><p class="airport-popup-code">✈ ${a.code} · ${a.icao}</p><h3>${escape(a.name)}</h3><p>${note}</p><p>估時從機場出發計算，接駁條件見各雪場的官方來源。</p><div>${/^https:\/\//.test(a.officialUrl||'')?sourceLink('機場官方網站',a.officialUrl):''}${sourceLink('機場位置資料',a.source)}</div></div>`;
  L.popup({maxWidth:275,autoPanPadding:[35,35]}).setLatLng(resortLatLng(a)).setContent(content).openOn(atlasMap);
 }
+function openResortInfo(r){
+ const content=document.createElement('div');content.className='resort-popup';content.dataset.mapCard=r.id;
+ content.innerHTML=`<div class="resort-popup-photo">${photo(r)}</div><div class="resort-popup-body"><p class="location">${escape(r.macro)} · ${escape(prefName(r.pref))}</p><h3>${escape(r.name)}</h3>${rating(r,true)}<p class="resort-popup-access">${escape(r.airport.name)} ${escape(r.airport.code)} · ${timeLabel(r)}<br>${escape(lastLabels[r.access.lastMile])}</p><div class="resort-popup-actions"><button class="primary" data-map-detail>完整交通與預算</button><button class="text-button" data-map-photo>放大照片</button></div><p class="resort-popup-credit">${sourceLink('官方照片來源',r.photo?.source||r.officialUrl)} · 非即時雪況</p></div>`;
+ content.querySelector('[data-map-detail]').onclick=showResortDetail;
+ content.querySelector('[data-map-photo]').onclick=()=>openPhoto(r.id);
+ // A standalone popup survives the marker redraw caused by zooming and auto-pan.
+ const popup=L.popup({className:'resort-map-popup',minWidth:200,maxWidth:280,offset:[0,-12],autoPanPadding:[24,24]}).setLatLng(resortLatLng(r)).setContent(content).openOn(atlasMap);
+ popup.getElement().setAttribute('role','dialog');popup.getElement().setAttribute('aria-label',r.name+'地圖資訊卡');
+ content.querySelector('[data-map-detail]').focus({preventScroll:true});
+}
+function openMapGroup(group){
+ expandMapGroup(group);
+ const content=document.createElement('div');content.className='map-group-popup';
+ content.innerHTML=`<h3>${escape(mapGroupName(group))}</h3><p>選一座雪場，在地圖開啟照片與交通。</p><div class="map-group-choices">${sorted(group.members).map(r=>`<button data-map-resort="${r.id}"><strong>${escape(r.name)}</strong><span>${escape(prefName(r.pref))} · ${traffic(r).stars?traffic(r).stars+'星':'交通待核'}</span></button>`).join('')}</div>`;
+ content.querySelectorAll('[data-map-resort]').forEach(b=>b.onclick=()=>choose(b.dataset.mapResort));
+ const popup=L.popup({minWidth:200,maxWidth:280,autoPanPadding:[24,24]}).setLatLng([group.coord[1],group.coord[0]]).setContent(content).openOn(atlasMap);
+ popup.getElement().setAttribute('role','dialog');popup.getElement().setAttribute('aria-label',mapGroupName(group)+'目的地清單');
+ content.querySelector('button').focus({preventScroll:true});
+}
 function renderMap(f){
  ensureMap();
  if(atlasMap){
   const key=f.map(r=>r.id).join(',');
-  if(key!==lastMapFilter){lastMapFilter=key;fitMapToResults(f)}
+  if(key!==lastMapFilter){atlasMap.closePopup();lastMapFilter=key;fitMapToResults(f)}
   drawMapMarkers(f);
  }
  $('#mapLegend').innerHTML='<span class="airport-legend">✈ 機場</span>'+[...new Set(f.map(r=>r.macro))].map(m=>`<span><i style="background:${macroColors[m]}"></i>${m}</span>`).join('');

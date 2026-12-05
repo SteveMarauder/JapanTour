@@ -68,11 +68,16 @@ function syncControls(){
 function revealResults(){
  $('#resultStatus').scrollIntoView({behavior:'instant',block:'start'});
 }
-function choose(id,scroll=true){
+function showResortDetail(){
+ $('#detail').scrollIntoView({behavior:'instant',block:'start'});$('#detail').focus({preventScroll:true});
+}
+function choose(id,view='map'){
  if(!byId.has(id))return;
  if(!eligibleDestinations().some(r=>r.id===id)){const r=byId.get(id);Object.assign(state,{collection:'all',macro:r.macro,pref:r.pref,kind:'',equipment:'',grade:'',query:''});$('#search').value=''}
  state.selected=id;state.destination=id;state.page=1;state.fullMap=false;render();
- if(scroll){$('#detail').scrollIntoView({behavior:'instant',block:'start'});$('#detail').focus({preventScroll:true})}
+ if(view==='detail'){showResortDetail();return}
+ $('#map').scrollIntoView({behavior:'instant',block:'center'});
+ if(atlasMap){atlasMap.invalidateSize({pan:false});atlasMap.setView(resortLatLng(byId.get(id)),Math.max(11,atlasMap.getZoom()),{animate:false});openResortInfo(byId.get(id))}
 }
 function legacyTransit(r,ap){const o=r.legacy;if(o.special)return ap==='HND'?o.transH:o.transN;const a=DATA.airports[ap].cost,t=DATA.trunks[o.trunk].cost,l=o.lastCost;return [0,1].map(i=>a[i]+t[i]+l[i])}
 function legacyBudget(r,ap,d=1){const o=r.legacy,t=legacyTransit(r,ap);return [0,1].map(i=>t[i]*2+o.lift[i]*d+o.rent[i]*d+(d===1?[1500,2500][i]:[5000,8000][i])+(d===2?o.hotel[i]:0))}
@@ -97,8 +102,9 @@ function renderGallery(f){
  const a=sorted(f),size=12,pages=Math.max(1,Math.ceil(a.length/size));state.page=Math.max(1,Math.min(state.page,pages));
  const page=a.slice((state.page-1)*size,state.page*size);
  $('#galleryCount').textContent=`${f.length}個目的地 · 第${state.page} / ${pages}頁`;
- $('#galleryGrid').innerHTML=page.length?page.map(r=>`<article class="resort-card ${state.selected===r.id?'selected':''}" data-card="${r.id}"><button class="card-image" data-open="${r.id}" aria-label="查看${escape(r.name)}的官方照片與交通">${photo(r)}<span>${escape(r.macro)} · ${escape(prefName(r.pref))}</span></button><div class="card-content"><div class="card-title"><h3><button data-open="${r.id}">${escape(r.name)}</button></h3><span class="index">${String(number(r)).padStart(2,'0')}</span></div><p class="card-jp">${escape(r.jp)}</p>${rating(r)}<p class="card-gateway">${escape(r.airport.name)} ${r.airport.code}<b>${timeLabel(r)}</b></p><p class="card-note">${escape(lastLabels[r.access.lastMile])} · ${escape(serviceLabels[r.access.service])}</p><div class="tags">${r.kind.slice(0,3).map(k=>`<span>${escape(k)}</span>`).join('')}${r.skiOnly?'<span class="important">僅雙板</span>':''}${r.indoor?'<span class="important">室內</span>':''}</div><div class="card-actions"><button class="text-button" data-open="${r.id}">看照片與交通</button><button class="compare-toggle ${state.compare.includes(r.id)?'chosen':''}" data-compare="${r.id}" aria-pressed="${state.compare.includes(r.id)}">${state.compare.includes(r.id)?'已加入':'加入比較'}</button></div><p class="photo-credit">${r.photo?sourceLink('官方照片來源',r.photo.source):sourceLink('雪場官方網站',r.officialUrl)}</p></div></article>`).join(''):'<div class="empty"><h3>沒有符合條件的雪場</h3><p>試著放寬交通星等或清除地區與關鍵字。</p><button class="primary" data-reset>重設篩選</button></div>';
- $$('#galleryGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,true));
+ $('#galleryGrid').innerHTML=page.length?page.map(r=>`<article class="resort-card ${state.selected===r.id?'selected':''}" data-card="${r.id}"><button class="card-image" data-open="${r.id}" aria-label="查看${escape(r.name)}的官方照片與交通">${photo(r)}<span>${escape(r.macro)} · ${escape(prefName(r.pref))}</span></button><div class="card-content"><div class="card-title"><h3><button data-open="${r.id}">${escape(r.name)}</button></h3><span class="index">${String(number(r)).padStart(2,'0')}</span></div><p class="card-jp">${escape(r.jp)}</p>${rating(r)}<p class="card-gateway">${escape(r.airport.name)} ${r.airport.code}<b>${timeLabel(r)}</b></p><p class="card-note">${escape(lastLabels[r.access.lastMile])} · ${escape(serviceLabels[r.access.service])}</p><div class="tags">${r.kind.slice(0,3).map(k=>`<span>${escape(k)}</span>`).join('')}${r.skiOnly?'<span class="important">僅雙板</span>':''}${r.indoor?'<span class="important">室內</span>':''}</div><div class="card-actions"><button class="text-button" data-open="${r.id}">在地圖開啟</button><button class="compare-toggle ${state.compare.includes(r.id)?'chosen':''}" data-compare="${r.id}" aria-pressed="${state.compare.includes(r.id)}">${state.compare.includes(r.id)?'已加入':'加入比較'}</button></div><p class="photo-credit">${r.photo?sourceLink('官方照片來源',r.photo.source):sourceLink('雪場官方網站',r.officialUrl)}</p></div></article>`).join(''):'<div class="empty"><h3>沒有符合條件的雪場</h3><p>試著放寬交通星等或清除地區與關鍵字。</p><button class="primary" data-reset>重設篩選</button></div>';
+ $$('#galleryGrid [data-open]').forEach(b=>{b.setAttribute('aria-label','在地圖開啟'+byId.get(b.dataset.open).name);b.onclick=()=>choose(b.dataset.open)});
+ $$('#galleryGrid [data-card]').forEach(card=>card.onclick=e=>{if(!e.target.closest('button,a,input,select,textarea,label'))choose(card.dataset.card)});
  $$('#galleryGrid [data-reset]').forEach(b=>b.onclick=reset);
  bindCompare($('#galleryGrid'));
  $('#pagination').innerHTML=pages>1?`<button id="prevPage" ${state.page===1?'disabled':''}>上一頁</button><span>${state.page} / ${pages}</span><button id="nextPage" ${state.page===pages?'disabled':''}>下一頁</button>`:'';
@@ -117,7 +123,7 @@ function renderCompare(){
  $('#compareCount').textContent=state.compare.length;$('#compareDock').hidden=!state.compare.length;
  const a=state.compare.map(id=>byId.get(id)).filter(Boolean);
  $('#compareGrid').innerHTML=a.length?a.map(r=>`<article class="comparison-card"><div class="compare-image">${photo(r)}</div><div><p class="location">${prefName(r.pref)} · ${r.area}</p><h3>${escape(r.name)}</h3>${rating(r)}<dl><dt>比較起點</dt><dd>${escape(r.airport.name)} ${r.airport.code}</dd><dt>機場至雪場估時</dt><dd>${timeLabel(r)}</dd><dt>轉乘／最後一段</dt><dd>${r.access.lastMile==='car'?'自駕／專車':r.access.transfers+'次'} · ${lastLabels[r.access.lastMile]}</dd><dt>班次限制</dt><dd>${serviceLabels[r.access.service]}</dd><dt>成人日票</dt><dd>${money(r.lift)}${r.lift?`<small>${escape(r.liftStatus)}</small>`:''}</dd><dt>適合需求</dt><dd>${r.kind.map(escape).join('、')}${r.skiOnly?'；僅雙板':''}</dd></dl><p class="compare-note">${escape(r.access.note)}</p><div class="compare-actions"><button data-open="${r.id}" class="text-button">看完整詳情</button><button data-remove="${r.id}" class="subtle-button">移除</button></div>${r.photo?sourceLink('官方照片來源',r.photo.source,'photo-credit'):''}</div></article>`).join(''):'<div class="empty"><h3>把想去的雪場放在一起想。</h3><p>在照片卡片或詳情按「加入比較」，最多可並排看4處。更換地區篩選會保留已選項目。</p></div>';
- $$('#compareGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,true));
+ $$('#compareGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,'detail'));
  $$('#compareGrid [data-remove]').forEach(b=>b.onclick=()=>toggleCompare(b.dataset.remove));
 }
 function renderSources(f){
@@ -139,7 +145,7 @@ function reset(){Object.assign(state,{macro:'',pref:'',collection:'all',destinat
 function init(){
  $('#totalResorts').textContent=resorts.length;$('#totalPrefs').textContent=new Set(resorts.map(r=>r.pref)).size;$('#totalPhotos').textContent=resorts.filter(r=>r.photo?.local).length;
  $('#macro').innerHTML='<option value="">所有滑雪地區</option>'+DATA.regions.map(m=>`<option>${m}</option>`).join('');
- for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['destination','destination'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key!=='destination'&&key!=='sort')state.destination='';if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render();if(key==='sort')$('#galleryCount').scrollIntoView({behavior:'instant',block:'start'});else revealResults()};
+ for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['destination','destination'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key!=='destination'&&key!=='sort')state.destination='';if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render();if(key==='sort')$('#galleryCount').scrollIntoView({behavior:'instant',block:'start'});else if(key==='destination'&&state.destination)choose(state.destination);else revealResults()};
  $('#search').oninput=e=>{state.query=e.target.value;state.destination='';state.page=1;render()};
  $('#search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();revealResults()}};
  $('#resetFilters').onclick=reset;

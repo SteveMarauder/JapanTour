@@ -704,6 +704,23 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media(max-width:600px){#map{height:510px}.map-options{padding-inline:12px;gap:8px 12px}.map-options>span:last-child{width:100%;font-size:12px}.map-toolbar{flex-wrap:wrap;gap:10px}.map-toolbar>span{max-width:none;flex:1 1 200px}.map-toolbar .map-actions{margin-left:auto}.map-options label{font-size:14px}.results-heading{flex-wrap:wrap}.results-heading .result-status{flex-basis:100%}.results-heading>a{margin-top:0}}
 
 /* A quiet line map with a separate blue airport layer. */
+.resort-card{cursor:pointer}.resort-card:hover{border-color:#768f7b}.resort-card:focus-within{outline:2px solid #b76c38;outline-offset:3px}
+/* Non-interactive airport leader lines must not intercept clicks on resort markers. */
+#map .leaflet-airports-pane canvas,#map .leaflet-airports-pane svg{pointer-events:none}
+.resort-popup{width:280px;max-width:100%}
+#map .resort-map-popup .leaflet-popup-content-wrapper{padding:0;overflow:hidden;border-radius:8px}
+#map .resort-map-popup .leaflet-popup-content{margin:0;line-height:1.5}
+#map .resort-map-popup .leaflet-popup-close-button{width:30px;height:30px;line-height:30px;background:#fffef8ed;color:#173e39;border-radius:0 0 0 5px;font-size:24px}
+.resort-popup-photo img{width:100%;height:120px;object-fit:cover}
+.resort-popup-body{padding:12px 15px}.resort-popup .location{font-size:13px;margin:0 0 4px!important}
+.resort-popup h3{font-size:19px;line-height:1.4;margin:0 0 7px}.resort-popup .rating{margin:0;font-size:14px}
+.resort-popup .resort-popup-access{font-size:14px;margin:8px 0 10px;line-height:1.6}
+.resort-popup-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.resort-popup-actions button{font-size:14px;padding:8px 10px}.resort-popup-actions .text-button{padding-inline:0}
+.resort-popup .resort-popup-credit{font-size:12px;margin:9px 0 0;color:var(--muted)}
+.map-group-popup h3{font-size:19px;margin:0 0 6px}.map-group-popup p{font-size:14px;margin:0 0 10px;line-height:1.5}
+.map-group-choices{display:grid;gap:7px;max-height:230px;overflow:auto;overscroll-behavior:contain;padding:2px}
+.map-group-choices button{display:grid;gap:3px;text-align:left;border:1px solid #b7c8bb;background:#f7f9f5;color:var(--ink);border-radius:4px;padding:9px 11px;cursor:pointer}
+.map-group-choices button:hover,.map-group-choices button:focus-visible{background:#e7eee3;outline:2px solid #b76c38;outline-offset:0}.map-group-choices strong{font-size:14px}.map-group-choices span{font-size:12px;color:var(--muted)}
 #map{background:#f2f5f3}
 .line-map-label{border:1px solid #b8c8bd;padding:4px 10px;border-radius:3px;color:var(--ink);background:#f7f9f5;font-size:14px}
 .map-options .airport-toggle{font-size:14px;gap:6px;cursor:pointer}.airport-toggle input{width:17px;height:17px;accent-color:#285d8d;cursor:pointer}
@@ -728,7 +745,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <div id="filters" class="filters"><label>收藏範圍<select id="collection"><option value="all">全日本目的地</option><option value="tokyo">原東京近郊34處</option></select></label><label>地區<select id="macro"></select></label><label>都道府縣<select id="pref"></select></label><label>交通方便度<select id="grade"><option value="">全部星等・含待核</option><option value="5">5星</option><option value="4">4星以上</option><option value="3">3星以上</option><option value="2">2星以上</option><option value="1">已有評級</option><option value="unknown">只看待核</option></select></label><label class="destination-filter">目的地<select id="destination"><option value="">全部符合條件的目的地</option></select></label><label>滑雪需求<select id="kind"><option value="">全部需求</option><option>初學</option><option>親子</option><option>進階</option><option>夜滑</option><option>溫泉</option><option>多日</option><option>一日往返</option><option>室內</option></select></label><label>器材<select id="equipment"><option value="">雙板／單板皆可</option><option value="ski">雙板 Ski</option><option value="snowboard">單板 Snowboard</option></select></label><label class="search">搜尋雪場／地名<input id="search" type="search" placeholder="例如：GALA、二世古、白馬、群馬" aria-label="搜尋雪場或地區"></label><button id="resetFilters" class="subtle-button">重設篩選</button></div>
 <div class="results-heading"><div id="resultStatus" class="result-status" role="status" aria-live="polite"></div><button id="clearDestination" class="subtle-button" hidden>清除目的地</button><a href="#filters">調整篩選</a></div>
 <p class="guide-note">交通星等從每處標示的門戶機場開始比較，不含國際航程與入境。估時採一般銜接規劃；「待核」表示新季交通條件未完整核實。<a href="#method">看完整評級方式</a></p>
-<div class="explorer"><div class="map-column"><div class="map-toolbar"><span id="mapMode"></span><div class="map-actions"><button id="mapFit" class="subtle-button">符合篩選</button><button id="mapZoom" class="subtle-button">全日本</button></div></div><div class="map-options"><span class="line-map-label">簡潔線條</span><label class="airport-toggle"><input id="showAirports" type="checkbox" checked>顯示機場</label><span id="mapAirportStatus" aria-live="polite"></span><span id="mapZoomLevel" aria-live="polite"></span><span>拖曳移動・滾輪／雙指縮放</span></div><div class="map-container"><div id="map" role="region" aria-label="可拖曳縮放的日本雪場地圖，點雪場名稱套用篩選"></div></div><p id="mapTileNotice" class="map-tile-notice" role="status" hidden>底圖暫時無法載入，請檢查網路。照片、雪場名稱及篩選仍可使用。</p><div id="mapLegend" class="map-legend"></div><p class="map-footnote">線條底圖：日本國土地理院。藍色✈為目前雪場的交通起點機場，東京近郊另保留成田；「符合篩選」會一起框入機場與雪場。全國遠景先顯示主要機場代碼，放大可看全部名稱。可取消顯示機場查看雪場近景。座標供區位比較，實際入口與冬季道路依官方資訊；底圖需連網。</p><details class="map-credits"><summary>底圖與機場資料來源</summary><p><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">國土地理院・地理院圖磚（白地圖）</a>；機場座標：<a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports 公開資料</a>（Public Domain，整理於2026-12-05）。本站另加雪場與機場標記；圖示不是班機或接駁路線。</p></details><div class="map-list-heading"><h3>目前目的地</h3><span>點名稱看官方照片與交通</span></div><div id="mapList" class="map-list"></div></div><div><div id="emptyDetailNotice" class="empty-detail" hidden>目前沒有符合條件的雪場；下方保留你最後查看的詳情。</div><article id="detail" class="detail" tabindex="-1" aria-label="雪場詳細資料"></article></div></div></section>
+<div class="explorer"><div class="map-column"><div class="map-toolbar"><span id="mapMode"></span><div class="map-actions"><button id="mapFit" class="subtle-button">符合篩選</button><button id="mapZoom" class="subtle-button">全日本</button></div></div><div class="map-options"><span class="line-map-label">簡潔線條</span><label class="airport-toggle"><input id="showAirports" type="checkbox" checked>顯示機場</label><span id="mapAirportStatus" aria-live="polite"></span><span id="mapZoomLevel" aria-live="polite"></span><span>拖曳移動・滾輪／雙指縮放</span></div><div class="map-container"><div id="map" role="region" aria-label="可拖曳縮放的日本雪場地圖，點雪場名稱開啟照片與交通資訊卡"></div></div><p id="mapTileNotice" class="map-tile-notice" role="status" hidden>底圖暫時無法載入，請檢查網路。照片、雪場名稱及篩選仍可使用。</p><div id="mapLegend" class="map-legend"></div><p class="map-footnote">線條底圖：日本國土地理院。藍色✈為目前雪場的交通起點機場，東京近郊另保留成田；「符合篩選」會一起框入機場與雪場。全國遠景先顯示主要機場代碼，放大可看全部名稱。點雪場名稱或照片卡片可定位並開啟地圖資訊卡；點雪區可從清單選雪場。可取消顯示機場查看雪場近景。座標供區位比較，實際入口與冬季道路依官方資訊；底圖需連網。</p><details class="map-credits"><summary>底圖與機場資料來源</summary><p><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">國土地理院・地理院圖磚（白地圖）</a>；機場座標：<a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports 公開資料</a>（Public Domain，整理於2026-12-05）。本站另加雪場與機場標記；圖示不是班機或接駁路線。</p></details><div class="map-list-heading"><h3>目前目的地</h3><span>點名稱在地圖開啟照片與交通</span></div><div id="mapList" class="map-list"></div></div><div><div id="emptyDetailNotice" class="empty-detail" hidden>目前沒有符合條件的雪場；下方保留你最後查看的詳情。</div><article id="detail" class="detail" tabindex="-1" aria-label="雪場詳細資料"></article></div></div></section>
 <section id="gallery" class="wrap section"><div class="section-heading"><div><p class="eyebrow">PICTURE YOURSELF HERE</p><h2>看照片，想想你們的那一天。</h2></div><label class="sort-control">排序<select id="sort"><option value="region">地區順序</option><option value="traffic">交通方便度較高</option><option value="time">機場出發時間較短</option><option value="name">雪場名稱</option></select></label></div><p class="section-intro">官方照片供比較山景、坡面與設施，拍攝季節、範圍與當日開放狀態可能不同。每張都保留官方出處；照片不代表即時雪況。</p><p id="galleryCount" class="gallery-count"></p><div id="galleryGrid" class="gallery-grid"></div><div id="pagination" class="pagination"></div></section>
 <section id="compare" class="compare-section"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">MAKE ROOM TO THINK</p><h2>把想去的地方，放在一起。</h2></div><button id="clearCompare" class="subtle-button">清除比較</button></div><p class="section-intro">最多選4處。照片、機場起點、交通星等與最後一段接駁並排看；不同門戶機場不含前往該機場的航程成本。</p><p id="compareStatus" class="compare-status" role="status" aria-live="polite"></p><div id="compareGrid" class="compare-grid"></div></div></section>
 <section id="method" class="wrap section method"><div><p class="eyebrow">HOW THE RATINGS WORK</p><h2>交通方便，<br>有具體的理由。</h2><p>這是旅行規劃的編輯評級，並非雪場官方或旅客評分。雪質、課程和住宿體驗另行考量。</p></div><div><details open><summary>交通星等怎麼計算？</summary><p>總分100分：機場至雪場時間30分、轉乘次數25分、最後一段25分、班次與預約條件20分。以頁面記載的路線和時間估算計算，同一個雪場改走另一條路線，評級也可能不同。</p><div class="rubric"><div><b>時間 · 30分</b><p>取區間中點：90分內30分；150分內24分；210分內18分；300分內10分；更久5分。</p></div><div><b>轉乘 · 25分</b><p>直達25分；1次20分；2次12分；3次以上5分。自駕／專車為主不計公共交通換乘優勢。</p></div><div><b>末段 · 25分</b><p>車站直結或可步行25分；路線巴士20分；雪場接駁15分；計程車5分；自駕0分。</p></div><div><b>班次 · 20分</b><p>較頻繁公共交通20分；按表運行15分；季節／預約10分；少班次5分；無一般公共交通0分。</p></div></div><p class="stars-method"><b>5星</b>85分以上 · <b>4星</b>70–84 · <b>3星</b>55–69 · <b>2星</b>40–54 · <b>1星</b>39以下</p><p>若新季接駁或冬季路線未核實，先顯示「待核」，不給誤導性的星等。官方來源見各雪場詳情；時間分採估算，差1–2分不代表實際體驗有精確差距。</p></details><details><summary>為什麼每座雪場的出發機場不同？</summary><p>全國版選用各地常用門戶機場，例如新千歲、新潟、中部、關西、廣島、松山和福岡。原東京近郊34處延續羽田基準，並保留羽田／成田費用表。星等反映當地抵達難易，不含從台灣或另一座日本機場飛到門戶的時間、機票或航班便利度。</p><p>所有時間從機場車站／巴士站準備出發算起；不含入境、取行李、錯過低頻班次和極端天候延誤。自駕為主的項目會明確標示，不能當成公共交通已可銜接。</p></details><details><summary>照片、票價與收錄範圍</summary><p>本版收錄全日本100個主要滑雪目的地，分成10個旅遊滑雪分區；這是代表性名單，並非日本所有滑雪場的完整名錄。二世古United、五龍／47等相連雪區以一個目的地比較。</p><p>照片來自各雪場或當地官方觀光單位網站引用的圖片，著作權屬原權利人，並附來源連結。是歷年／官方參考影像，不保證是本季拍攝，更不是即時雪況。請點官方網站確認營運與當日雪道。</p><p>原34處票價與預算保留原版資料日期；新增目的地未核實的售價不代填。所有交通時間與預算均為規劃估算。預約與班次會改變，出發前重新確認課程、交通和雪場營運。</p></details><details><summary>第一次滑雪，怎麼用這張地圖？</summary><p>先確認零經驗課程與教學語言，再選練習環境、交通和住宿。比較交通星等相近的雪場時，合適課程能否預訂，通常比一兩分的差距更重要。片品高原只接受雙板；狹山與六甲山等小型人工雪場的體驗，與大型天然雪山不同。</p><p>國際線抵達日不要排緊湊的早班雪場接駁。預留租借換裝、還裝與末班交通的時間；需要自駕的行程須具備冬季道路經驗和合適車輛。</p></details></div></section>
@@ -833,6 +850,10 @@ function expandMapGroup(group){
  if(fit<=zoom)atlasMap.setView([group.coord[1],group.coord[0]],Math.min(18,zoom+1),{animate:false});
  else atlasMap.fitBounds(bounds,{padding:[60,65],maxZoom:Math.min(14,zoom+3),animate:false});
 }
+function bindMapMarkerActivation(marker,action){
+ marker.on('click',action);
+ marker.on('add',()=>{marker.getElement().onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();action()}}});
+}
 function drawMapMarkers(f){
  if(!atlasMap||!Number.isFinite(atlasMap.getZoom()))return;
  atlasMarkers.clearLayers();
@@ -841,11 +862,11 @@ function drawMapMarkers(f){
   const r=group.members[0],cluster=group.members.length>1,selected=!cluster&&r.id===state.selected,c=macroColors[r.macro],name=mapGroupName(group);
   const icon=L.divIcon({className:'atlas-pin '+(cluster?'atlas-cluster':'')+(selected?' atlas-selected':''),iconSize:[164,58],iconAnchor:[82,58],html:`<span class="atlas-chip" style="--region:${c}"><strong>${escape(name)}</strong>${cluster?`<small>${group.members.length}處 · 放大查看</small>`:''}</span><i class="atlas-dot" style="--region:${c}"></i>`});
   const marker=L.marker([group.coord[1],group.coord[0]],{icon,title:cluster?name+'，'+group.members.length+'處，放大查看':r.name,keyboard:true,riseOnHover:true,zIndexOffset:selected?500:cluster?100:0});
-  marker.on('add',()=>{const el=marker.getElement();el.setAttribute('aria-label',cluster?'放大'+name+'，'+group.members.length+'處雪場':'選擇'+r.name);el.setAttribute('aria-pressed',String(selected));if(!cluster)el.dataset.resort=r.id;else el.dataset.cluster=group.members.map(r=>r.id).join(',')});
-  marker.on('click',()=>cluster?expandMapGroup(group):choose(r.id));
+  marker.on('add',()=>{const el=marker.getElement();el.setAttribute('aria-label',cluster?'查看'+name+'，'+group.members.length+'處雪場':'查看'+r.name+'地圖卡片');el.setAttribute('aria-pressed',String(selected));if(!cluster)el.dataset.resort=r.id;else el.dataset.cluster=group.members.map(r=>r.id).join(',')});
+  bindMapMarkerActivation(marker,()=>cluster?openMapGroup(group):choose(r.id));
   marker.addTo(atlasMarkers);
  });
- $('#mapMode').textContent=f.length?f.length+'處符合篩選 · 點名稱選雪場，點雪區放大':'沒有符合條件的雪場';
+ $('#mapMode').textContent=f.length?f.length+'處符合篩選 · 點名稱開卡片，點雪區選目的地':'沒有符合條件的雪場';
  $('#mapZoomLevel').textContent='縮放 '+atlasMap.getZoom();
  drawMapAirports(f);
 }
@@ -863,7 +884,7 @@ function drawMapAirports(items){
   const icon=L.divIcon({className:'airport-site',iconSize:[20,20],iconAnchor:[10,10],html:'<span aria-hidden="true">✈</span>'});
   const marker=L.marker(resortLatLng(a),{pane:'airports',icon,title:a.name+' '+a.code,keyboard:true,zIndexOffset:900});
   marker.on('add',()=>{const el=marker.getElement();el.dataset.airport=a.code;el.setAttribute('aria-label','查看'+a.name+' '+a.code)});
-  marker.on('click',()=>openAirportInfo(a,items));marker.addTo(atlasAirports);
+  bindMapMarkerActivation(marker,()=>openAirportInfo(a,items));marker.addTo(atlasAirports);
  });
  layout.forEach(n=>{
   const a=n.airport,latlng=resortLatLng(a),offset=[n.x-n.p.x,n.y-n.p.y];
@@ -881,11 +902,30 @@ function openAirportInfo(a,items){
  const content=`<div class="airport-popup"><p class="airport-popup-code">✈ ${a.code} · ${a.icao}</p><h3>${escape(a.name)}</h3><p>${note}</p><p>估時從機場出發計算，接駁條件見各雪場的官方來源。</p><div>${/^https:\/\//.test(a.officialUrl||'')?sourceLink('機場官方網站',a.officialUrl):''}${sourceLink('機場位置資料',a.source)}</div></div>`;
  L.popup({maxWidth:275,autoPanPadding:[35,35]}).setLatLng(resortLatLng(a)).setContent(content).openOn(atlasMap);
 }
+function openResortInfo(r){
+ const content=document.createElement('div');content.className='resort-popup';content.dataset.mapCard=r.id;
+ content.innerHTML=`<div class="resort-popup-photo">${photo(r)}</div><div class="resort-popup-body"><p class="location">${escape(r.macro)} · ${escape(prefName(r.pref))}</p><h3>${escape(r.name)}</h3>${rating(r,true)}<p class="resort-popup-access">${escape(r.airport.name)} ${escape(r.airport.code)} · ${timeLabel(r)}<br>${escape(lastLabels[r.access.lastMile])}</p><div class="resort-popup-actions"><button class="primary" data-map-detail>完整交通與預算</button><button class="text-button" data-map-photo>放大照片</button></div><p class="resort-popup-credit">${sourceLink('官方照片來源',r.photo?.source||r.officialUrl)} · 非即時雪況</p></div>`;
+ content.querySelector('[data-map-detail]').onclick=showResortDetail;
+ content.querySelector('[data-map-photo]').onclick=()=>openPhoto(r.id);
+ // A standalone popup survives the marker redraw caused by zooming and auto-pan.
+ const popup=L.popup({className:'resort-map-popup',minWidth:200,maxWidth:280,offset:[0,-12],autoPanPadding:[24,24]}).setLatLng(resortLatLng(r)).setContent(content).openOn(atlasMap);
+ popup.getElement().setAttribute('role','dialog');popup.getElement().setAttribute('aria-label',r.name+'地圖資訊卡');
+ content.querySelector('[data-map-detail]').focus({preventScroll:true});
+}
+function openMapGroup(group){
+ expandMapGroup(group);
+ const content=document.createElement('div');content.className='map-group-popup';
+ content.innerHTML=`<h3>${escape(mapGroupName(group))}</h3><p>選一座雪場，在地圖開啟照片與交通。</p><div class="map-group-choices">${sorted(group.members).map(r=>`<button data-map-resort="${r.id}"><strong>${escape(r.name)}</strong><span>${escape(prefName(r.pref))} · ${traffic(r).stars?traffic(r).stars+'星':'交通待核'}</span></button>`).join('')}</div>`;
+ content.querySelectorAll('[data-map-resort]').forEach(b=>b.onclick=()=>choose(b.dataset.mapResort));
+ const popup=L.popup({minWidth:200,maxWidth:280,autoPanPadding:[24,24]}).setLatLng([group.coord[1],group.coord[0]]).setContent(content).openOn(atlasMap);
+ popup.getElement().setAttribute('role','dialog');popup.getElement().setAttribute('aria-label',mapGroupName(group)+'目的地清單');
+ content.querySelector('button').focus({preventScroll:true});
+}
 function renderMap(f){
  ensureMap();
  if(atlasMap){
   const key=f.map(r=>r.id).join(',');
-  if(key!==lastMapFilter){lastMapFilter=key;fitMapToResults(f)}
+  if(key!==lastMapFilter){atlasMap.closePopup();lastMapFilter=key;fitMapToResults(f)}
   drawMapMarkers(f);
  }
  $('#mapLegend').innerHTML='<span class="airport-legend">✈ 機場</span>'+[...new Set(f.map(r=>r.macro))].map(m=>`<span><i style="background:${macroColors[m]}"></i>${m}</span>`).join('');
@@ -962,11 +1002,16 @@ function syncControls(){
 function revealResults(){
  $('#resultStatus').scrollIntoView({behavior:'instant',block:'start'});
 }
-function choose(id,scroll=true){
+function showResortDetail(){
+ $('#detail').scrollIntoView({behavior:'instant',block:'start'});$('#detail').focus({preventScroll:true});
+}
+function choose(id,view='map'){
  if(!byId.has(id))return;
  if(!eligibleDestinations().some(r=>r.id===id)){const r=byId.get(id);Object.assign(state,{collection:'all',macro:r.macro,pref:r.pref,kind:'',equipment:'',grade:'',query:''});$('#search').value=''}
  state.selected=id;state.destination=id;state.page=1;state.fullMap=false;render();
- if(scroll){$('#detail').scrollIntoView({behavior:'instant',block:'start'});$('#detail').focus({preventScroll:true})}
+ if(view==='detail'){showResortDetail();return}
+ $('#map').scrollIntoView({behavior:'instant',block:'center'});
+ if(atlasMap){atlasMap.invalidateSize({pan:false});atlasMap.setView(resortLatLng(byId.get(id)),Math.max(11,atlasMap.getZoom()),{animate:false});openResortInfo(byId.get(id))}
 }
 function legacyTransit(r,ap){const o=r.legacy;if(o.special)return ap==='HND'?o.transH:o.transN;const a=DATA.airports[ap].cost,t=DATA.trunks[o.trunk].cost,l=o.lastCost;return [0,1].map(i=>a[i]+t[i]+l[i])}
 function legacyBudget(r,ap,d=1){const o=r.legacy,t=legacyTransit(r,ap);return [0,1].map(i=>t[i]*2+o.lift[i]*d+o.rent[i]*d+(d===1?[1500,2500][i]:[5000,8000][i])+(d===2?o.hotel[i]:0))}
@@ -991,8 +1036,9 @@ function renderGallery(f){
  const a=sorted(f),size=12,pages=Math.max(1,Math.ceil(a.length/size));state.page=Math.max(1,Math.min(state.page,pages));
  const page=a.slice((state.page-1)*size,state.page*size);
  $('#galleryCount').textContent=`${f.length}個目的地 · 第${state.page} / ${pages}頁`;
- $('#galleryGrid').innerHTML=page.length?page.map(r=>`<article class="resort-card ${state.selected===r.id?'selected':''}" data-card="${r.id}"><button class="card-image" data-open="${r.id}" aria-label="查看${escape(r.name)}的官方照片與交通">${photo(r)}<span>${escape(r.macro)} · ${escape(prefName(r.pref))}</span></button><div class="card-content"><div class="card-title"><h3><button data-open="${r.id}">${escape(r.name)}</button></h3><span class="index">${String(number(r)).padStart(2,'0')}</span></div><p class="card-jp">${escape(r.jp)}</p>${rating(r)}<p class="card-gateway">${escape(r.airport.name)} ${r.airport.code}<b>${timeLabel(r)}</b></p><p class="card-note">${escape(lastLabels[r.access.lastMile])} · ${escape(serviceLabels[r.access.service])}</p><div class="tags">${r.kind.slice(0,3).map(k=>`<span>${escape(k)}</span>`).join('')}${r.skiOnly?'<span class="important">僅雙板</span>':''}${r.indoor?'<span class="important">室內</span>':''}</div><div class="card-actions"><button class="text-button" data-open="${r.id}">看照片與交通</button><button class="compare-toggle ${state.compare.includes(r.id)?'chosen':''}" data-compare="${r.id}" aria-pressed="${state.compare.includes(r.id)}">${state.compare.includes(r.id)?'已加入':'加入比較'}</button></div><p class="photo-credit">${r.photo?sourceLink('官方照片來源',r.photo.source):sourceLink('雪場官方網站',r.officialUrl)}</p></div></article>`).join(''):'<div class="empty"><h3>沒有符合條件的雪場</h3><p>試著放寬交通星等或清除地區與關鍵字。</p><button class="primary" data-reset>重設篩選</button></div>';
- $$('#galleryGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,true));
+ $('#galleryGrid').innerHTML=page.length?page.map(r=>`<article class="resort-card ${state.selected===r.id?'selected':''}" data-card="${r.id}"><button class="card-image" data-open="${r.id}" aria-label="查看${escape(r.name)}的官方照片與交通">${photo(r)}<span>${escape(r.macro)} · ${escape(prefName(r.pref))}</span></button><div class="card-content"><div class="card-title"><h3><button data-open="${r.id}">${escape(r.name)}</button></h3><span class="index">${String(number(r)).padStart(2,'0')}</span></div><p class="card-jp">${escape(r.jp)}</p>${rating(r)}<p class="card-gateway">${escape(r.airport.name)} ${r.airport.code}<b>${timeLabel(r)}</b></p><p class="card-note">${escape(lastLabels[r.access.lastMile])} · ${escape(serviceLabels[r.access.service])}</p><div class="tags">${r.kind.slice(0,3).map(k=>`<span>${escape(k)}</span>`).join('')}${r.skiOnly?'<span class="important">僅雙板</span>':''}${r.indoor?'<span class="important">室內</span>':''}</div><div class="card-actions"><button class="text-button" data-open="${r.id}">在地圖開啟</button><button class="compare-toggle ${state.compare.includes(r.id)?'chosen':''}" data-compare="${r.id}" aria-pressed="${state.compare.includes(r.id)}">${state.compare.includes(r.id)?'已加入':'加入比較'}</button></div><p class="photo-credit">${r.photo?sourceLink('官方照片來源',r.photo.source):sourceLink('雪場官方網站',r.officialUrl)}</p></div></article>`).join(''):'<div class="empty"><h3>沒有符合條件的雪場</h3><p>試著放寬交通星等或清除地區與關鍵字。</p><button class="primary" data-reset>重設篩選</button></div>';
+ $$('#galleryGrid [data-open]').forEach(b=>{b.setAttribute('aria-label','在地圖開啟'+byId.get(b.dataset.open).name);b.onclick=()=>choose(b.dataset.open)});
+ $$('#galleryGrid [data-card]').forEach(card=>card.onclick=e=>{if(!e.target.closest('button,a,input,select,textarea,label'))choose(card.dataset.card)});
  $$('#galleryGrid [data-reset]').forEach(b=>b.onclick=reset);
  bindCompare($('#galleryGrid'));
  $('#pagination').innerHTML=pages>1?`<button id="prevPage" ${state.page===1?'disabled':''}>上一頁</button><span>${state.page} / ${pages}</span><button id="nextPage" ${state.page===pages?'disabled':''}>下一頁</button>`:'';
@@ -1011,7 +1057,7 @@ function renderCompare(){
  $('#compareCount').textContent=state.compare.length;$('#compareDock').hidden=!state.compare.length;
  const a=state.compare.map(id=>byId.get(id)).filter(Boolean);
  $('#compareGrid').innerHTML=a.length?a.map(r=>`<article class="comparison-card"><div class="compare-image">${photo(r)}</div><div><p class="location">${prefName(r.pref)} · ${r.area}</p><h3>${escape(r.name)}</h3>${rating(r)}<dl><dt>比較起點</dt><dd>${escape(r.airport.name)} ${r.airport.code}</dd><dt>機場至雪場估時</dt><dd>${timeLabel(r)}</dd><dt>轉乘／最後一段</dt><dd>${r.access.lastMile==='car'?'自駕／專車':r.access.transfers+'次'} · ${lastLabels[r.access.lastMile]}</dd><dt>班次限制</dt><dd>${serviceLabels[r.access.service]}</dd><dt>成人日票</dt><dd>${money(r.lift)}${r.lift?`<small>${escape(r.liftStatus)}</small>`:''}</dd><dt>適合需求</dt><dd>${r.kind.map(escape).join('、')}${r.skiOnly?'；僅雙板':''}</dd></dl><p class="compare-note">${escape(r.access.note)}</p><div class="compare-actions"><button data-open="${r.id}" class="text-button">看完整詳情</button><button data-remove="${r.id}" class="subtle-button">移除</button></div>${r.photo?sourceLink('官方照片來源',r.photo.source,'photo-credit'):''}</div></article>`).join(''):'<div class="empty"><h3>把想去的雪場放在一起想。</h3><p>在照片卡片或詳情按「加入比較」，最多可並排看4處。更換地區篩選會保留已選項目。</p></div>';
- $$('#compareGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,true));
+ $$('#compareGrid [data-open]').forEach(b=>b.onclick=()=>choose(b.dataset.open,'detail'));
  $$('#compareGrid [data-remove]').forEach(b=>b.onclick=()=>toggleCompare(b.dataset.remove));
 }
 function renderSources(f){
@@ -1033,7 +1079,7 @@ function reset(){Object.assign(state,{macro:'',pref:'',collection:'all',destinat
 function init(){
  $('#totalResorts').textContent=resorts.length;$('#totalPrefs').textContent=new Set(resorts.map(r=>r.pref)).size;$('#totalPhotos').textContent=resorts.filter(r=>r.photo?.local).length;
  $('#macro').innerHTML='<option value="">所有滑雪地區</option>'+DATA.regions.map(m=>`<option>${m}</option>`).join('');
- for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['destination','destination'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key!=='destination'&&key!=='sort')state.destination='';if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render();if(key==='sort')$('#galleryCount').scrollIntoView({behavior:'instant',block:'start'});else revealResults()};
+ for(const [id,key] of [['macro','macro'],['pref','pref'],['collection','collection'],['destination','destination'],['kind','kind'],['equipment','equipment'],['grade','grade'],['sort','sort']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key!=='destination'&&key!=='sort')state.destination='';if(key==='macro')state.pref='';if(key==='collection'){state.macro='';state.pref=''}state.page=1;state.fullMap=false;render();if(key==='sort')$('#galleryCount').scrollIntoView({behavior:'instant',block:'start'});else if(key==='destination'&&state.destination)choose(state.destination);else revealResults()};
  $('#search').oninput=e=>{state.query=e.target.value;state.destination='';state.page=1;render()};
  $('#search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();revealResults()}};
  $('#resetFilters').onclick=reset;
